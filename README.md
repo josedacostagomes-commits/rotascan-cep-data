@@ -19,3 +19,10 @@ CEPs que cobrem várias ruas ficam sem `street`, e a coordenada é o meio dos en
 - **© colaboradores do OpenStreetMap**, extrato do Brasil da Geofabrik: grafia com acentos e CEPs mais recentes. https://www.openstreetmap.org/copyright
 
 As bases são distribuídas sob a [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Podem conter erros e lacunas.
+
+## CEPs da comunidade
+
+Todo domingo, o workflow `update-cep-base` acrescenta às bases desta release os
+CEPs que os motoristas aprenderam na porta (CEP, rua e coordenada, sem dado
+pessoal). A base oficial nunca é sobrescrita: um CEP novo só entra se houver um
+vizinho com o mesmo prefixo por perto. Também dá para rodar na aba Actions.

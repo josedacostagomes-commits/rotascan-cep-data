@@ -1,0 +1,39 @@
+name: update-cep-base
+
+on:
+  schedule:
+    - cron: "0 6 * * 0" # domingos, 3h em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: update-cep-base
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      TAG: v2026.12 # a release que o app baixa (cepBaseUrl)
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Baixar as bases publicadas
+        run: gh release download "$TAG" --dir release
+
+      - name: Acrescentar os CEPs da comunidade
+        run: python3 scripts/update_cep_bases.py release
+        env:
+          EXPORT_URL: ${{ vars.EXPORT_URL }}
+          EXPORT_KEY: ${{ secrets.EXPORT_KEY }}
+
+      - name: Publicar o que mudou
+        run: |
+          if [ -s release/changed.txt ]; then
+            # O manifest vai por último: só então o app vê as bases novas.
+            (cd release && xargs gh release upload "$TAG" --clobber --repo "$GITHUB_REPOSITORY" < changed.txt)
+            gh release upload "$TAG" release/manifest.json --clobber
+          else
+            echo "Nenhum CEP novo."
+          fi
